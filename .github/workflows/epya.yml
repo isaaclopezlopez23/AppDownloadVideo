@@ -1,0 +1,81 @@
+# Compila la app de estudio EPYA 2026 (Android) cada vez que cambia su código y deja el APK
+# en la página de Releases del repo, para instalarlo directamente desde la tablet:
+# https://github.com/isaaclopezlopez23/AppDownloadVideo/releases/tag/epya
+name: EPYA 2026 · App de estudio (Android)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "android-epya/**"
+      - ".github/workflows/epya.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: epya
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Compilar y publicar APK
+    runs-on: ubuntu-latest
+    env:
+      # Firma propia opcional (los mismos secretos que el resto de apps del repo):
+      # con ella, cada versión nueva se instala encima sin desinstalar ni perder el progreso.
+      TIENE_FIRMA: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Generar la app web (preguntas, temario y tarjetas)
+        working-directory: android-epya/web
+        run: python3 build.py
+      - name: Preparar firma
+        if: env.TIENE_FIRMA == 'true'
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Compilar APK
+        working-directory: android-epya
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Preparar ficheros
+        run: |
+          mkdir -p salida
+          cp android-epya/app/build/outputs/apk/release/app-release.apk salida/EPYA2026-Estudio.apk
+          cp android-epya/web/dist/EPYA2026_Estudio.html salida/EPYA2026_Estudio.html
+          ls -la salida
+      - uses: actions/upload-artifact@v6
+        with:
+          name: EPYA2026-Estudio
+          path: salida/*
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete epya --cleanup-tag --yes || true
+          gh release create epya salida/EPYA2026-Estudio.apk salida/EPYA2026_Estudio.html \
+            --target "$GITHUB_SHA" \
+            --title "EPYA 2026 · App de estudio (Android)" \
+            --latest=false \
+            --notes "Compilado automáticamente desde ${GITHUB_SHA::7} (versión 1.0.${{ github.run_number }}).
+
+          **Tablet o móvil Android:** instala \`EPYA2026-Estudio.apk\`. Funciona sin conexión (la app ni siquiera pide permiso de internet).
+          Android avisará de que es una app de origen desconocido: pulsa *Instalar de todas formas*.
+
+          **Cualquier navegador:** \`EPYA2026_Estudio.html\` es la misma app en un único fichero; ábrelo con Chrome, también sin conexión.
+
+          Antes de instalar una versión nueva, exporta el progreso desde *Progreso → Exportar progreso* por si Android pide desinstalar la anterior."

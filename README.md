@@ -11,8 +11,17 @@ pc/              Vídeo · app de escritorio (Python + Tkinter). Windows, y tamb
 android/         Vídeo · app Android (Kotlin + Jetpack Compose + youtubedl-android).
 android-musica/  Música · app Android solo de audio (ver más abajo).
 android-conversor/ Conversor · arregla el sonido y convierte vídeos en el propio móvil (ver más abajo).
+android-epya/    Estudio · app sin conexión para preparar el examen EPYA_2026 de ArcGIS API for Python (ver más abajo).
 .github/         Workflows que compilan el .exe y los APK en GitHub, sin instalar nada.
 ```
+
+---
+
+## EPYA 2026 · App de estudio (Android)
+
+App aparte, **"EPYA 2026"**, para preparar el examen **ArcGIS API for Python Associate 2026** en la tablet, sin internet: temario en español, 227 preguntas tipo test en inglés con su explicación, simulacros de 75 preguntas en 90 minutos, repaso de fallos, tarjetas y estadísticas.
+
+**Descarga directa del APK:** [Releases → epya](https://github.com/isaaclopezlopez23/AppDownloadVideo/releases/tag/epya). Se recompila sola cada vez que cambia `android-epya/`. Detalles en [android-epya/README.md](android-epya/README.md).
 
 ---
 

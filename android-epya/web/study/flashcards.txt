@@ -1,0 +1,358 @@
+# Tarjetas de repaso. Formato: línea "D: dominio", "Q: anverso", "A: reverso" (A puede ocupar varias líneas); bloques separados por línea en blanco.
+D: admin
+Q: Conectarte desde un ArcGIS Notebook con el usuario que tiene la sesión abierta
+A: gis = GIS("home")
+
+D: admin
+Q: Reutilizar la sesión de ArcGIS Pro en un script
+A: gis = GIS("pro")
+
+D: admin
+Q: Guardar las credenciales de forma segura para no escribir la contraseña en el código
+A: GIS(url, user, pwd, profile="nombre") la primera vez; después GIS(profile="nombre")
+
+D: admin
+Q: Ignorar un certificado SSL autofirmado
+A: GIS(url, user, pwd, verify_cert=False)
+
+D: admin
+Q: Autenticarte con cuentas SAML/SSO desde un notebook
+A: OAuth 2.0: GIS(url, client_id="...")
+
+D: admin
+Q: ¿Cómo sé si estoy conectado a Enterprise y no a Online?
+A: gis.properties.isPortal == True
+
+D: admin
+Q: ¿Dónde están las URLs de los servicios de utilidad (geocode, geometry, print...)?
+A: gis.properties.helperServices
+
+D: admin
+Q: Cambiar la descripción de la organización
+A: gis.update_properties({"description": "..."})
+
+D: admin
+Q: Créditos disponibles y asignar 500 a un usuario (Online)
+A: gis.admin.credits.credits
+gis.admin.credits.allocate("jdoe", 500)
+
+D: admin
+Q: Asignar ArcGIS Pro Advanced a un usuario
+A: gis.admin.license.get("ArcGIS Pro").assign(username="jdoe", entitlements="desktopAdvN")
+
+D: admin
+Q: Parámetros de users.create() para la licencia y los privilegios
+A: user_type="creatorUT" (tipo de usuario) y role="org_publisher" (rol)
+
+D: admin
+Q: Valores de rol predefinidos en users.create()
+A: org_admin, org_publisher, org_user (o el role_id de un rol personalizado)
+
+D: admin
+Q: Crear una cuenta de Active Directory en Enterprise
+A: gis.users.create(..., provider="enterprise", idp_username="DOMINIO\\usuario")
+
+D: admin
+Q: Valor por defecto de max_users en gis.users.search()
+A: 100
+
+D: admin
+Q: Cambiar el rol y el tipo de usuario de una cuenta
+A: user.update_role(role="org_user")
+user.update_license_type(user_type="viewerUT")
+
+D: admin
+Q: Borrar un usuario que tiene contenido
+A: user.delete(reassign_to="otro_usuario")
+
+D: admin
+Q: Transferir todo el contenido y los grupos sin borrar la cuenta
+A: user.reassign_to("otro_usuario")
+
+D: admin
+Q: Suspender temporalmente una cuenta
+A: user.disable()  …  user.enable()
+
+D: admin
+Q: Crear un rol personalizado
+A: gis.users.roles.create(name, description, privileges=["portal:user:createGroup", ...])
+
+D: admin
+Q: Grupo cuyos miembros pueden editar todos los elementos compartidos con él
+A: gis.groups.create(..., users_update_items=True)  → grupo de actualización compartida
+
+D: admin
+Q: ¿Qué devuelve group.add_users()?
+A: {"notAdded": [...]} con los usuarios que no se pudieron añadir
+
+D: admin
+Q: Miembros de un grupo
+A: group.get_members() → {"owner", "admins", "users"}
+
+D: admin
+Q: Valor por defecto de max_items en gis.content.search()
+A: 10
+
+D: admin
+Q: Contar los elementos de un usuario sin descargarlos
+A: gis.content.advanced_search(query="owner:jdoe", return_count=True)
+
+D: admin
+Q: Compartir un elemento con la organización (2.4)
+A: item.sharing.sharing_level = SharingLevel.ORG
+
+D: admin
+Q: Compartir un elemento con un grupo (2.4)
+A: item.sharing.groups.add(group=g)
+
+D: admin
+Q: Valores de item.access
+A: private, shared (solo grupos), org, public
+
+D: admin
+Q: Proteger un elemento contra borrado
+A: item.protect(enable=True)
+
+D: admin
+Q: Saber si un elemento se puede borrar sin borrarlo
+A: item.delete(dry_run=True)
+
+D: admin
+Q: Borrar definitivamente con la papelera de reciclaje activada (Online)
+A: item.delete(permanent=True)
+
+D: admin
+Q: Marcar un elemento como autorizado u obsoleto
+A: item.content_status = "authoritative" / "deprecated"
+
+D: content
+Q: Subir un fichero en la 2.4
+A: gis.content.folders.get().add(item_properties=props, file="x.csv").result()
+
+D: content
+Q: ¿Qué devuelve Folder.add()?
+A: Un Future: usa .result() para obtener el Item
+
+D: content
+Q: ¿Cómo se sube un shapefile o una FGDB?
+A: Comprimido en un único .zip
+
+D: content
+Q: Clave de publishParameters que define cómo se ubica un CSV
+A: locationType: coordinates | address | lookup | none
+
+D: content
+Q: Publicar un CSV con direcciones
+A: csv_item.publish(address_fields={"Address": "calle", "City": "ciudad", ...})  (en Online consume créditos)
+
+D: content
+Q: Sustituir TODOS los datos de una capa alojada con un fichero nuevo
+A: FeatureLayerCollection.fromitem(item).manager.overwrite("ruta/fichero")  (mismo nombre y esquema)
+
+D: content
+Q: Requisito de append(upsert=True)
+A: upsert_matching_field con índice ÚNICO en la capa de destino
+
+D: content
+Q: Elegir una tabla de un FGDB en append()
+A: source_table_name="nombre"
+
+D: content
+Q: Qué significa rollback_on_failure=True en edit_features()
+A: Todo o nada: si una edición falla, no se aplica ninguna
+
+D: content
+Q: Actualizar un campo en masa en el servidor
+A: fl.calculate(where="...", calc_expression={"field": "F", "value": X})
+
+D: content
+Q: Vaciar una capa alojada lo más rápido posible
+A: fl.manager.truncate()
+
+D: content
+Q: Activar la edición en una capa alojada
+A: flc.manager.update_definition({"capabilities": "Query,Editing,Create,Update,Delete"})
+
+D: content
+Q: Capacidad que permite a otros exportar una capa
+A: Extract
+
+D: content
+Q: Añadir un campo a una capa alojada
+A: fl.manager.add_to_definition({"fields": [{...}]})
+
+D: content
+Q: Compartir un subconjunto filtrado sin copiar datos
+A: Vista: flc.manager.create_view(name=...) + update_definition({"viewDefinitionQuery": "..."})
+
+D: content
+Q: Exportar una capa a FGDB y descargarla
+A: exp = item.export("titulo", "File Geodatabase"); exp.download(save_path=...)
+
+D: content
+Q: Leer el JSON de un web map
+A: wm_item.get_data()  → dict (operationalLayers, baseMap...)
+
+D: content
+Q: ¿Sobre qué GIS se llama clone_items()?
+A: Sobre el DESTINO: target.content.clone_items(items=[...])
+
+D: content
+Q: Clonar solo el esquema de las capas
+A: clone_items(..., copy_data=False)
+
+D: content
+Q: Crear un web map nuevo con la 2.4
+A: m = Map(); m.content.add(item); m.save({"title", "snippet", "tags"})
+
+D: content
+Q: Guardar cambios en un web map existente
+A: m = Map(item=wm_item); ...; m.update()
+
+D: content
+Q: ¿De dónde se importan MapImageLayer y VectorTileLayer en la 2.4?
+A: arcgis.layers
+
+D: content
+Q: item.type de una capa de entidades alojada
+A: "Feature Service"
+
+D: content
+Q: Requisito para usar capas sin conexión (Field Maps, áreas preplanificadas)
+A: Capacidad Sync activada
+
+D: vis
+Q: Crear un mapa 3D
+A: gis.map(mode="3D")  → Scene
+
+D: vis
+Q: Cambiar el mapa base (2.4)
+A: m.basemap.basemap = "dark-gray-vector"
+
+D: vis
+Q: Mostrar leyenda, lista de capas y control temporal
+A: m.legend.enabled = True; m.layer_list.enabled = True; m.time_slider.enabled = True
+
+D: vis
+Q: Orden de coordenadas de m.center
+A: [latitud, longitud]
+
+D: vis
+Q: Coropletas con smart mapping
+A: m.content.renderer(0).smart_mapping().class_breaks_renderer(break_type="color", field="X")
+
+D: vis
+Q: ¿Qué renderer usar para datos categóricos?
+A: Valores únicos (unique value)
+
+D: vis
+Q: ¿Qué renderer usar para muchos puntos superpuestos?
+A: Mapa de calor (heat map)
+
+D: vis
+Q: Método de clasificación con el mismo número de entidades por clase
+A: Cuantiles
+
+D: vis
+Q: Mapa HTML independiente
+A: m.export_to_html("ruta.html")
+
+D: vis
+Q: PDF con el servicio de impresión
+A: m.print(file_format="PDF", extent=m.extent)  → URL
+
+D: vis
+Q: Claves obligatorias en Map.save()
+A: title, snippet y tags
+
+D: vis
+Q: Malla 3D fotorrealista de dron
+A: Capa de escena integrated mesh
+
+D: vis
+Q: Visualizar una tabla con códigos de municipio
+A: Unirla (merge) a una capa de límites por el código y simbolizarla
+
+D: analysis
+Q: Contar puntos dentro de polígonos
+A: aggregate_points
+
+D: analysis
+Q: Longitud de carreteras por municipio
+A: summarize_within
+
+D: analysis
+Q: Agrupaciones estadísticamente significativas
+A: find_hot_spots
+
+D: analysis
+Q: Superficie continua a partir de mediciones (temperatura)
+A: interpolate_points
+
+D: analysis
+Q: Efecto de output_name en una herramienta de análisis
+A: Guarda el resultado como capa alojada (sin output_name → FeatureCollection en memoria)
+
+D: analysis
+Q: Estimar los créditos de un análisis
+A: estimate=True
+
+D: analysis
+Q: Mejor candidato de geocodificación
+A: geocode(addr, max_locations=1)[0]["location"]
+
+D: analysis
+Q: Parámetro obligatorio al guardar resultados de geocodificación
+A: for_storage=True  (en Online consume créditos)
+
+D: analysis
+Q: Autocompletar direcciones
+A: suggest() → magicKey → geocode(text, magic_key=...)
+
+D: analysis
+Q: Point en WGS84 (Lugo)
+A: Point({"x": -7.556, "y": 43.012, "spatialReference": {"wkid": 4326}})  (x = longitud)
+
+D: analysis
+Q: Filtrar una consulta por geometría
+A: fl.query(geometry_filter=intersects(geom))  (from arcgis.geometry.filters import intersects)
+
+D: analysis
+Q: Obtener un "top 5" con query()
+A: order_by_fields="X DESC", result_record_count=5, return_all_records=False
+
+D: analysis
+Q: Solo el número de registros
+A: fl.query(where="...", return_count_only=True)
+
+D: analysis
+Q: Estadísticas agrupadas en el servidor
+A: query(out_statistics=[{...}], group_by_fields_for_statistics="CAMPO")
+
+D: analysis
+Q: Crear un SeDF a partir de lon/lat
+A: pd.DataFrame.spatial.from_xy(df, x_column="lon", y_column="lat", sr=4326)
+
+D: analysis
+Q: Unión espacial entre SeDF
+A: a.spatial.join(b, how="inner", op="within")
+
+D: analysis
+Q: Reproyectar un SeDF
+A: sdf.spatial.project(3857)
+
+D: analysis
+Q: Área de cada polígono de un SeDF
+A: sdf["SHAPE"].geom.area
+
+D: analysis
+Q: Formato de las fechas devueltas por los servicios de entidades
+A: Milisegundos desde 1970 (UTC)
+
+D: analysis
+Q: NDVI de Landsat 8
+A: ndvi(img, band_indexes="5 4")  (NIR y después Rojo)
+
+D: analysis
+Q: ¿Qué hace una función ráster aplicada a una ImageryLayer?
+A: Procesa al vuelo (dinámico); no se guarda nada hasta que se llama a save()
